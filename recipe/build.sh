@@ -10,6 +10,8 @@ GAME_FOLDER=""       # the folder in the output; empty = "PS2 <serial>"
 GAME_ENTRIES=()      # extra entry points (hex) for games/<name>/entries.txt, found by hand
 GAME_SECTION=""      # the PCSX2 patch section for the widescreen setting; empty = the first one that says 16:9
 GAME_EXE="Play.exe"  # the start program in the game folder (launcher.c)
+GAME_SETTINGS_EXE="Settings.exe"  # its settings window (launcher.c with SETTINGS_WINDOW)
+GAME_TITLE=""        # the name in the settings window's title; empty = "PS2 <serial>"
 [[ -f "$RECIPE/game.sh" ]] && source "$RECIPE/game.sh"
 TOTAL=5
 
@@ -146,20 +148,27 @@ if [[ "$(cat "$DEST/compiler/version.txt" 2> /dev/null)" != "$(basename "$LLVM")
     basename "$LLVM" > "$DEST/compiler/version.txt"
 fi
 
-# The start program (launcher.c): ps2run.exe with this game's command line, %D standing for its own folder.
-SCALE=2  # the default; settings.ini beside the start program changes it
+# The start program and its settings window (launcher.c): ps2run.exe with this game's command line, %D standing for its
+# own folder. The display (--window or --fullscreen) and the rest come from settings.ini, which the settings window writes.
 WIN_DISC=$(sed 's#/#\\#g' <<< "$DISC_HOST")
-ARGS="\"%D$ELF\" --disc \"$WIN_DISC\" --window --game-dir \"%Dgame\" --memcard \"%Dgame\\memory-card.ps2\"$EXTRA"
+ARGS="\"%D$ELF\" --disc \"$WIN_DISC\" --game-dir \"%Dgame\" --memcard \"%Dgame\\memory-card.ps2\"$EXTRA"
+WIDE=0; [[ " ${PORT_ARGS[*]} " == *" --widescreen "* ]] && WIDE=1
 python -X utf8 -I -c '
 import sys
 c = lambda v: "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-open(sys.argv[1], "w", encoding="utf-8").write("#define ARGS %s\n#define SCALE %s\n" % (c(sys.argv[2]), c(sys.argv[3])))' "$WORK/launcher-args.h" "$ARGS" "$SCALE"
+a = sys.argv
+open(a[1], "w", encoding="utf-8").write("#define ARGS %s\n#define TITLE %s\n#define START_EXE %s\n#define WIDE %s\n" % (c(a[2]), c(a[3]), c(a[4]), a[5]))' \
+    "$WORK/launcher-args.h" "$ARGS" "${GAME_TITLE:-PS2 $SERIAL}" "$GAME_EXE" "$WIDE"
 x86_64-w64-mingw32-clang -O2 -municode -mwindows -include "$WORK/launcher-args.h" "$RECIPE/launcher.c" -o "$DEST/$GAME_EXE" \
     || fail "The start program couldn't be compiled."
+# The settings window gets a manifest for the current Windows look of its controls.
+cp "$RECIPE/launcher.manifest" "$WORK/launcher.manifest"
+printf '1 24 "launcher.manifest"\n' > "$WORK/launcher.rc"
+(cd "$WORK" && x86_64-w64-mingw32-windres launcher.rc -O coff -o launcher-res.o) || fail "The settings program couldn't be compiled."
+x86_64-w64-mingw32-clang -O2 -municode -mwindows -DSETTINGS_WINDOW -include "$WORK/launcher-args.h" "$RECIPE/launcher.c" \
+    "$WORK/launcher-res.o" -o "$DEST/$GAME_SETTINGS_EXE" -lcomctl32 -lshell32 || fail "The settings program couldn't be compiled."
 rm -f "$DEST/Play.cmd"
-# The resolution, kept when it was changed by hand.
-[[ -f "$DEST/settings.ini" ]] || printf '[game]\r\nscale=%s\r\n' "$SCALE" > "$DEST/settings.ini"
 cp "$RECIPE/README-player.txt" "$DEST/README.txt"
 echo "##published $FOLDER" >&2
-info "Start the game with $GAME_EXE in $FOLDER. F1 in the game shows the keys."
+info "Start the game with $GAME_EXE in $FOLDER; $GAME_SETTINGS_EXE changes resolution, display and more. F1 in the game shows the keys."
 done_ok

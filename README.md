@@ -25,7 +25,7 @@ A [Recomp Cook](https://github.com/pkiesshauer/recomp-cook) recipe that turns yo
 
 In the game: **F1** shows the keys and the quick menu (keys can be changed there), **F5**/**F8** quick save and load, **F11** full screen. **Triangle** is Back in this game's menus: the right mouse button, or a key you choose in F1. A controller works too. Saves are in `game\memory-card.ps2`.
 
-Sharper picture: open `settings.ini` in the game folder and set `scale` from 1 (the PS2's 640×448) to 4; 2 is the default.
+**Warriors Orochi Settings.exe** in the game folder sets the resolution (1× to 4×), how sharp text and menus are, window or full screen, the graphics API and a speed-up for scenes that slow down. **Save and play** starts the game.
 
 The first time the game reaches a new part, it can pause for a few seconds while that part is translated (the folder has its own copy of the compiler for that). It's kept for the next start.
 
@@ -33,7 +33,7 @@ Updates: Recomp Cook shows **Update available** when there's a new version of th
 
 ## What's in this repository
 
-`recipe/` is the recipe. `build.sh` and `launcher.c` are the same as in the [PS2: try any game](https://github.com/pkiesshauer/ps2-any-game-recomp-cook) recipe; `game.sh` holds what Warriors Orochi needs beyond the defaults: five startup routines the build's test runs don't reach on their own, and the widescreen patch's name.
+`recipe/` is the recipe. `build.sh`, `launcher.c` and `launcher.manifest` are the same as in the [PS2: try any game](https://github.com/pkiesshauer/ps2-any-game-recomp-cook) recipe; `game.sh` holds what Warriors Orochi needs beyond the defaults: five startup routines the build's test runs don't reach on their own, and the widescreen patch's name.
 
 ## Licence
 

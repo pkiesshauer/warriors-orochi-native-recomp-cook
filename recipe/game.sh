@@ -6,3 +6,5 @@ GAME_FOLDER="Warriors Orochi (native)"
 GAME_ENTRIES=(356700 3568e0 357960 357b00 357ec0)
 GAME_SECTION="Widescreen 16:9"
 GAME_EXE="Warriors Orochi.exe"
+GAME_SETTINGS_EXE="Warriors Orochi Settings.exe"
+GAME_TITLE="Warriors Orochi"

@@ -8,7 +8,8 @@ Keys:       F1 in the game (keys, quick save and load, full screen). Keys can be
             In Warriors Orochi, Triangle is Back in the menus.
 Saves:      game\memory-card.ps2 (keep it when you rebuild).
 Quick save: F5 saves, F8 loads.
-Sharper:    open settings.ini in Notepad and change scale (1 = PS2, 2 to 4 = sharper).
+Settings:   Warriors Orochi Settings.exe (resolution, text sharpness, window or full screen,
+            graphics API, speed-up for scenes that slow down).
 
 The disc image has to stay where it was when the game was built: the game reads it while you play.
 

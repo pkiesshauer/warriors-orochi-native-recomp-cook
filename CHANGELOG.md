@@ -2,6 +2,11 @@
 
 Each section is one release; the newest is at the top. A release's text on GitHub is its section here.
 
+## 0.2.0
+
+- **Settings window.** `Warriors Orochi Settings.exe` next to the game sets the resolution (1× to 4×), how sharp text and menus are, window or full screen at the start, the graphics API (automatic, DirectX 12 or Vulkan) and a speed-up for scenes that slow down. **Save and play** starts the game. Recomp Cook offers to open it after a build.
+- The settings are kept in `settings.ini`, which a rebuild leaves as it is.
+
 ## 0.1.0
 
 - First version: Warriors Orochi (USA) built with ps2-native-recomp (commit 595ba32) on your PC, instead of the PC port. No code written for this game, apart from five startup routines named in `game.sh`.

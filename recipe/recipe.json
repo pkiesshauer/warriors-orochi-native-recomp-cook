@@ -5,15 +5,17 @@
   "schemaVersion": 1,
   "id": "warriors-orochi-native",
   "name": "Warriors Orochi, native recomp (experimental)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with ps2-native-recomp: battles run at 60 fps, widescreen from PCSX2's patch. A different route from the main Warriors Orochi recipe.",
-  "notes": "Experimental, needs Recomp Cook 0.11.0 or newer. Needs the USA disc (SLUS-21662) as an .iso. Start Warriors Orochi.exe in the Warriors Orochi (native) folder; in this game Triangle is Back in the menus. Keep the .iso where it is, the game reads it while you play. F1 in the game shows the keys. The first time the game reaches a new part it can pause for a few seconds while that part is translated.",
+  "notes": "Experimental, needs Recomp Cook 0.11.0 or newer. Needs the USA disc (SLUS-21662) as an .iso. Start Warriors Orochi.exe in the Warriors Orochi (native) folder; Warriors Orochi Settings.exe sets resolution, display and more; in this game Triangle is Back in the menus. Keep the .iso where it is, the game reads it while you play. F1 in the game shows the keys. The first time the game reaches a new part it can pause for a few seconds while that part is translated.",
   "tested": "2026-12-14",
   "source": {
     "repo": "https://github.com/exoteric33/ps2-native-recomp.git",
     "commit": "595ba328e0cf4a94cd7f58fd3275e4208a9c6828"
   },
   "updates": "pkiesshauer/warriors-orochi-native-recomp-cook",
+  // Offered once the build is done, so settings can be made before the game starts.
+  "settingsProgram": "Warriors Orochi (native)/Warriors Orochi Settings.exe",
   "direct": ["llvm-mingw", "cmake", "ninja", "python"],
   "inputs": [
     {
