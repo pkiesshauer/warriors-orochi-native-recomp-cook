@@ -1,0 +1,92 @@
+name: Release
+
+# Push a tag named like the recipe's version (v0.1.0 for "version": "0.1.0") to publish a release.
+# Pushes to main and pull requests only check that the package can be made.
+# The release has two files: the .recipe alone (for people who have Recomp Cook already) and a zip with the
+# .recipe and RecompCook.exe (Recomp Cook's updates read that zip).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+env:
+  # The Recomp Cook release that goes into the zip. Change both together, deliberately:
+  # https://github.com/pkiesshauer/recomp-cook/releases lists each version's SHA-256.
+  APP_VERSION: "0.11.0"
+  APP_SHA256: "971b19d4b09f5c5506b6034f657c3bcd66dac09d8697355c35dde748e1e6c137"
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: game
+      - name: Get Recomp Cook's packing script
+        uses: actions/checkout@v4
+        with:
+          repository: pkiesshauer/recomp-cook
+          ref: v${{ env.APP_VERSION }}
+          path: app
+      - name: Download RecompCook.exe and check it
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$env:APP_VERSION" --repo pkiesshauer/recomp-cook --pattern RecompCook.exe --dir app/dist/app
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't download Recomp Cook $env:APP_VERSION" }
+          $have = (Get-FileHash app/dist/app/RecompCook.exe -Algorithm SHA256).Hash.ToLower()
+          if ($have -ne $env:APP_SHA256) { throw "RecompCook.exe has SHA-256 $have, expected $env:APP_SHA256" }
+      - name: Check the tag matches the recipe's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $json = Get-Content game/recipe/recipe.json -Raw
+          $version = [regex]::Match($json, '"version"\s*:\s*"([^"]+)"').Groups[1].Value
+          if ("v$version" -ne '${{ github.ref_name }}') { throw "recipe.json says $version, the tag says ${{ github.ref_name }}" }
+      - name: Read this version's update notes from CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $log = Get-Content game/CHANGELOG.md -Raw -Encoding UTF8
+          $m = [regex]::Match($log, "(?ms)^## $([regex]::Escape($version))[ \t]*\r?\n(.*?)(?=^## |\z)")
+          if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no notes for ${version}: add a '## $version' section" }
+          [IO.File]::WriteAllText("$PWD\changes.md", $m.Groups[1].Value.Trim(), (New-Object Text.UTF8Encoding($false)))
+      - name: Pack the recipe and the zip
+        shell: powershell
+        run: |
+          & app/tools/pack-recipe.ps1 game/recipe -OutDir out
+          $recipe = Get-ChildItem out -Filter *.recipe | Select-Object -First 1
+          $stage = Join-Path out $recipe.BaseName
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item $recipe.FullName, app/dist/app/RecompCook.exe $stage
+          Copy-Item game/README.md "$stage/README.md"
+          Compress-Archive "$stage\*" "out/$($recipe.BaseName)-windows-x64.zip" -Force
+          Get-ChildItem out -File | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: |
+            out/*.zip
+            out/*.recipe
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @((Get-ChildItem out -Filter *.zip).FullName) + @((Get-ChildItem out -Filter *.recipe).FullName)
+          $title = (Get-Content game/recipe/recipe.json -Raw -Encoding UTF8 | Select-String '"name"\s*:\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $changes = Get-Content changes.md -Raw -Encoding UTF8
+          $notes = "$changes`n`n---`n`n" +
+                   "**Downloads:** the ``.zip`` has the recipe and Recomp Cook $env:APP_VERSION (https://github.com/pkiesshauer/recomp-cook/releases/tag/v$env:APP_VERSION), for a first install. " +
+                   "Already have Recomp Cook 0.11.0 or newer? The ``.recipe`` alone is enough: drag it onto Recomp Cook's window.`n`n" +
+                   "Built by GitHub Actions from commit ${{ github.sha }}. No game files are included: you need your own disc as an .iso. " +
+                   "Every version's changes: CHANGELOG.md."
+          [IO.File]::WriteAllText("$PWD\notes.md", $notes, (New-Object Text.UTF8Encoding($false)))
+          gh release create '${{ github.ref_name }}' @files --repo '${{ github.repository }}' --title "$title ${{ github.ref_name }}" --notes-file notes.md
