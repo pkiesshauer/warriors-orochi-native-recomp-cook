@@ -16,8 +16,8 @@ permissions:
 env:
   # The Recomp Cook release that goes into the zip. Change both together, deliberately:
   # https://github.com/pkiesshauer/recomp-cook/releases lists each version's SHA-256.
-  APP_VERSION: "0.11.0"
-  APP_SHA256: "971b19d4b09f5c5506b6034f657c3bcd66dac09d8697355c35dde748e1e6c137"
+  APP_VERSION: "0.11.1"
+  APP_SHA256: "b7a88ff6fcb7cd138cfe14343435475b8e2f5a836fc854d8bbb1ab1f8c55e601"
 
 jobs:
   package:

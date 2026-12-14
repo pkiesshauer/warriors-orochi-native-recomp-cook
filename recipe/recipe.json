@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "id": "warriors-orochi-native",
   "name": "Warriors Orochi, native recomp (experimental)",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Turns your own Warriors Orochi disc (PlayStation 2, USA) into a Windows program with ps2-native-recomp: battles run at 60 fps, widescreen from PCSX2's patch. A different route from the main Warriors Orochi recipe.",
   "notes": "Experimental, needs Recomp Cook 0.11.0 or newer. Needs the USA disc (SLUS-21662) as an .iso. Start Warriors Orochi.exe in the Warriors Orochi (native) folder; Warriors Orochi Settings.exe sets resolution, display and more; in this game Triangle is Back in the menus. Keep the .iso where it is, the game reads it while you play. F1 in the game shows the keys. The first time the game reaches a new part it can pause for a few seconds while that part is translated.",
   "tested": "2026-12-14",
